@@ -16,6 +16,7 @@ IMPROVEMENTS:
 
 BUG FIXES:
 
+* Fixed a provider panic in resources using a `tune` block (e.g. `vault_auth_backend`, `vault_jwt_auth_backend`) when the block resolved to a null element, such as a `dynamic "tune"` whose `for_each` yields `[null]`. The null element is now treated as an unset tune block instead of crashing. ([#2973](https://github.com/hashicorp/terraform-provider-vault/issues/2973))
 * Fixed the token namespace being set as the provider namespace, even when `set_namespace_from_token` was `false`. ([#2926](https://github.com/hashicorp/terraform-provider-vault/pull/2926/))
 * `vault_pki_secret_backend_role`: Fix crash when the Vault client was not successfully initialized ([#2801](https://github.com/hashicorp/terraform-provider-vault/pull/2801))
 

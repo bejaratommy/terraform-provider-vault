@@ -25,7 +25,13 @@ func expandAuthMethodTune(raw interface{}) (api.MountConfigInput, error) {
 	if len(rawL) == 0 {
 		return data, nil
 	}
-	config := rawL[0].(map[string]interface{})
+	// A null tune block element (e.g. a `dynamic "tune"` whose for_each yields
+	// [null]) surfaces here as a nil element. Treat it as unset rather than
+	// panicking on the type assertion.
+	config, ok := rawL[0].(map[string]interface{})
+	if !ok {
+		return data, nil
+	}
 
 	if v, ok := config[consts.FieldDefaultLeaseTTL]; ok {
 		data.DefaultLeaseTTL = v.(string)

@@ -47,6 +47,24 @@ func TestExpandAuthMethodTune(t *testing.T) {
 	}
 }
 
+func TestExpandAuthMethodTune_nullElement(t *testing.T) {
+	// A `dynamic "tune"` block whose for_each yields [null] surfaces as a
+	// single nil element. This must not panic on the type assertion; it should
+	// be treated as an unset tune block (empty config, no error).
+	actual, err := expandAuthMethodTune([]interface{}{nil})
+	if err != nil {
+		t.Fatalf("error expanding auth method tune: %s", err)
+	}
+
+	expected := api.MountConfigInput{}
+	if !reflect.DeepEqual(actual, expected) {
+		t.Fatalf(
+			"Got:\n\n%#v\n\nExpected:\n\n%#v\n",
+			actual,
+			expected)
+	}
+}
+
 func TestFlattenAuthMethodTune(t *testing.T) {
 	expanded := &api.MountConfigOutput{
 		DefaultLeaseTTL:           600,
