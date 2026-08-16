@@ -1,5 +1,11 @@
 ## Unreleased
 
+BUG FIXES:
+
+* `vault_jwt_auth_backend`: Fix perpetual diff on `jwt_validation_pubkeys` when a public key is defined using an HCL heredoc, whose trailing newline was not accounted for when comparing against the value read back from Vault. ([#1055](https://github.com/hashicorp/terraform-provider-vault/issues/1055))
+
+## 5.11.0 (August 14, 2026)
+
 FEATURES:
 
 * **LDAP Role Level Password Policy Support**: Added `password_policy` parameter to `vault_ldap_secret_backend_static_role` and `vault_ldap_secret_backend_dynamic_role` resources to support role-level password policy configuration ([#2921](https://github.com/hashicorp/terraform-provider-vault/pull/2921)). Requires Vault 2.1.0+.

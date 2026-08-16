@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log"
 	"strconv"
+	"strings"
 
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -141,6 +142,9 @@ func jwtAuthBackendResource() *schema.Resource {
 				Optional:      true,
 				ConflictsWith: []string{consts.FieldJWKSURL, consts.FieldOIDCDiscoveryURL},
 				Description:   "A list of PEM-encoded public keys to use to authenticate signatures locally. Cannot be used with 'jwks_url' or 'oidc_discovery_url'. ",
+				DiffSuppressFunc: func(k, old, new string, d *schema.ResourceData) bool {
+					return strings.TrimSpace(old) == strings.TrimSpace(new)
+				},
 			},
 
 			consts.FieldBoundIssuer: {

@@ -396,6 +396,52 @@ func TestJWTAuthBackend_remount(t *testing.T) {
 	})
 }
 
+// TestAccJWTAuthBackend_pubkeyTrailingNewline ensures that a
+// jwt_validation_pubkeys entry with a trailing newline, as produced by an
+// HCL heredoc, does not cause a permanent diff once the resource is
+// refreshed from Vault.
+func TestAccJWTAuthBackend_pubkeyTrailingNewline(t *testing.T) {
+	t.Parallel()
+	path := acctest.RandomWithPrefix("jwt")
+	resourceType := "vault_jwt_auth_backend"
+	resourceName := resourceType + ".jwt"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctestutil.TestAccPreCheck(t) },
+		ProtoV5ProviderFactories: testAccProtoV5ProviderFactories(context.Background(), t),
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(`resource "vault_jwt_auth_backend" "jwt" {
+  path                    = "%s"
+  description              = "JWT backend"
+  jwt_validation_pubkeys  = [<<-KEY
+%s
+KEY
+  ]
+}`, path, kubernetesPEMfile),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, consts.FieldPath, path),
+					resource.TestCheckResourceAttr(resourceName, "jwt_validation_pubkeys.#", "1"),
+				),
+			},
+			{
+				// Re-applying the same heredoc-based config should not
+				// produce a diff, even though the value read back from
+				// Vault may not have the trailing newline the heredoc adds.
+				Config: fmt.Sprintf(`resource "vault_jwt_auth_backend" "jwt" {
+  path                    = "%s"
+  description              = "JWT backend"
+  jwt_validation_pubkeys  = [<<-KEY
+%s
+KEY
+  ]
+}`, path, kubernetesPEMfile),
+				PlanOnly: true,
+			},
+		},
+	})
+}
+
 func testAccJWTAuthBackendConfig(path, ns string, local bool) string {
 	c := fmt.Sprintf(`
 resource "vault_jwt_auth_backend" "jwt" {
